@@ -7,6 +7,7 @@
  *                 - alert 30 min przed publikacją High Impact
  * 🚨・alerty      (webhookAlerty):    nagłe newsy/nagłówki (USA/rynek) w ciągu dnia
  *                 - watcher RSS (CNBC, MarketWatch), filtr słów-kluczowych, deduplikacja
+ *                 - WYŁĄCZONE domyślnie (HEADLINES_ENABLED=1 lub "headlinesEnabled": true w config.json)
  *
  * Źródła kalendarza (scalane): 1) TradingView  2) Forex Factory mirror (best-effort, cache)
  * Użycie:
@@ -65,6 +66,10 @@ const COUNTRIES = (Array.isArray(CONFIG.countries) && CONFIG.countries.length
   ? CONFIG.countries
   : (process.env.COUNTRIES || "US").split(",")
 ).map((s) => String(s).trim().toUpperCase()).filter(Boolean);
+
+// nagłówki RSS (🚨・alerty) — domyślnie WYŁĄCZONE.
+// Włącz ponownie: HEADLINES_ENABLED=1 (env) albo "headlinesEnabled": true w config.json.
+const HEADLINES_ENABLED = String(process.env.HEADLINES_ENABLED ?? (CONFIG.headlinesEnabled === true ? "1" : "0")) === "1";
 
 const STATE_PATH = path.join(__dirname, "state.json");
 const CACHE_PATH = path.join(__dirname, "feed-cache.json");
@@ -406,6 +411,10 @@ function formatHeadline(it) {
 }
 
 async function runHeadlines(forceDry) {
+  if (!HEADLINES_ENABLED) {
+    console.log("[headlines] wyłączone (🚨・alerty) — pomijam");
+    return 0;
+  }
   const all = await fetchHeadlines();
   const cutoff = Date.now() - HEADLINE_MAX_AGE_MIN * 60000;
   const seen = new Set(STATE.headlines || []);
@@ -507,7 +516,8 @@ async function runAlerts(demo) {
       if (h >= DIGEST_HOUR && STATE.digestDate !== key) await runDigest(null);
       else console.log(`[auto] digest: już wysłany (${STATE.digestDate}) lub za wcześnie (${h}:xx)`);
       await runAlerts(false);
-      await runHeadlines(false);
+      if (HEADLINES_ENABLED) await runHeadlines(false);
+      else console.log("[auto] headlines wyłączone (🚨・alerty)");
     } else {
       console.log("Użycie: node news.js [auto|digest|alerts|headlines] [--dry] [--fresh] [--force] [--date=YYYY-MM-DD]");
     }
