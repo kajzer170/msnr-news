@@ -69,8 +69,30 @@ Flagi: `--dry` (bez wysyłki), `--fresh` (pomiń cache kalendarza), `--force` (w
 
 ## GitHub Actions
 
-Workflow `.github/workflows/news.yml` uruchamia `node news.js auto` co 10 minut i commituje `state.json`/`feed-cache.json` (deduplikacja i pamięć wysłanych pozycji). `ff-cache.json` nie jest commitowany.
+Workflow `.github/workflows/news.yml` uruchamia `node news.js auto` i commituje `state.json`/`feed-cache.json` (deduplikacja i pamięć wysłanych pozycji). `ff-cache.json` nie jest commitowany.
+
+> **Ważne (03.12–09.12.2026):** wbudowany `schedule` GitHuba jest zawodny — zamiast co 10 min odpalał się 3–4× dziennie, więc digest trafiał na kanał dopiero około 17:00. Rozwiązanie: zewnętrzny cron wywołujący `workflow_dispatch` (startuje od razu). `schedule` zostaje jako awaryjny fallback — deduplikacja w `state.json` i `concurrency` chronią przed duplikatami.
+
+### cron-job.org → workflow_dispatch
+
+1. GitHub → *Settings → Developer settings → Personal access tokens → Fine-grained tokens* → nowy token:
+   - Repository access: **Only select repositories → `kajzer170/msnr-news`**
+   - Permissions → Repository permissions → **Actions: Read and write** (reszta bez zmian)
+   - Krótki termin ważności (np. 90 dni) i zapisz token.
+2. cron-job.org → *Create cronjob*:
+   - URL: `https://api.github.com/repos/kajzer170/msnr-news/actions/workflows/news.yml/dispatches`
+   - Method: **POST**
+   - Headers:
+     - `Authorization: Bearer <TOKEN>`
+     - `Accept: application/vnd.github+json`
+     - `X-GitHub-Api-Version: 2022-11-28`
+     - `Content-Type: application/json`
+   - Body: `{"ref":"master"}`
+   - Schedule: **every 10 minutes**, timezone `Europe/Warsaw`
+   - Sukces = HTTP **204** (GitHub nie zwraca treści).
+3. Sprawdzenie: w GitHub → Actions powinien pojawić się run ze źródłem `workflow_dispatch` w ciągu kilku sekund.
 
 ```bash
 gh workflow run news.yml   # ręcznie
 ```
+
