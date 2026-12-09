@@ -2,7 +2,8 @@
  "digestDate": "2026-12-09",
  "alerts": [
   "2026-11-15T23:50:00.000Z|JP|GDP Growth Rate QoQ Prel",
-  "2026-11-18T19:00:00.000Z|US|FOMC Meeting Minutes"
+  "2026-11-18T19:00:00.000Z|US|FOMC Meeting Minutes",
+  "2026-12-09T15:00:00.000Z|US|Existing Home Sales"
  ],
  "headlines": [
   "108551660",
