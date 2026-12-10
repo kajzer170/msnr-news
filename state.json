@@ -8,7 +8,15 @@
   "2026-12-09T19:00:00.000Z|US|Federal Funds Rate",
   "2026-12-09T19:00:00.000Z|US|FOMC Economic Projections",
   "2026-12-09T19:00:00.000Z|US|FOMC Statement",
-  "2026-12-09T19:30:00.000Z|US|FOMC Press Conference"
+  "2026-12-09T19:30:00.000Z|US|FOMC Press Conference",
+  "2026-12-10T13:30:00.000Z|US|Core Inflation Rate MoM",
+  "2026-12-10T13:30:00.000Z|US|Core Inflation Rate YoY",
+  "2026-12-10T13:30:00.000Z|US|Inflation Rate MoM",
+  "2026-12-10T13:30:00.000Z|US|Inflation Rate YoY",
+  "2026-12-10T13:30:00.000Z|US|Core CPI m/m",
+  "2026-12-10T13:30:00.000Z|US|Core CPI y/y",
+  "2026-12-10T13:30:00.000Z|US|CPI m/m",
+  "2026-12-10T13:30:00.000Z|US|CPI y/y"
  ],
  "headlines": [
   "108551660",
